@@ -48,6 +48,10 @@ FineMargins is a **two-lens World Cup pressure intelligence system** built on IB
 
 ---
 
+> **Note on scope:** Everything up to the [`v1.0.0`](https://github.com/ashish-doing/finemargins/releases/tag/v1.0.0) release tag is the IBM SkillsBuild AI Builders Challenge submission (June 2026) exactly as judged. The [`research/`](./research) folder was added afterward for an academic paper based on this project's findings, and is not part of the judged submission.
+
+---
+
 ## What It Does
 
 **Lens 1 — Pressure Intelligence**
@@ -297,6 +301,7 @@ finemargins/
 │   ├── law_chunks.json            Parsed IFAB Laws 2025/26
 │   └── officiating_scenarios.json 6 VAR incidents with Law citations + overturn rates
 ├── data/processed/                Parquet files committed to git (no pipeline run needed)
+├── research/                      Post-judging academic paper analysis — NOT part of the hackathon submission
 ├── tests/                         18 tests — pipeline + contracts
 ├── docs/index.html                GitHub Pages landing
 ├── Dockerfile                     Docker SDK for HF Spaces
