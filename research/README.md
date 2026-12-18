@@ -20,11 +20,11 @@ An earlier version was submitted to Europe AI Summer Research 2026 and reviewed 
 
 ## Reproduce
 ```
-git clone --depth 1 https://github.com/statsbomb/open-data.git
-cd paper
+cd research/paper
 pip install -r requirements.txt
-python build.py ../../open-data/data
-python analysis.py ../../open-data/data
+python fetch_data.py ../../data/raw   # 192 files, ~560 MB, pinned commit
+python build.py ../../data/raw
+python analysis.py ../../data/raw
 python figures.py
 ```
 Data: StatsBomb Open Data (commit 4b73468), not redistributed here. Seed 42.
