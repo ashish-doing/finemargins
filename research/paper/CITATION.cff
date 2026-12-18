@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it."
+title: "Pressure Gaps and Individual Predictability: Evidence from World Cup Penalty and Shot Data"
+authors:
+  - family-names: Kumar
+    given-names: Ashish
+    affiliation: Indian Institute of Information Technology Guwahati
+date-released: "2026-12-17"
+repository-code: "https://github.com/ashish-doing/finemargins"

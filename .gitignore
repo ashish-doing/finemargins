@@ -7,4 +7,10 @@ ctxforge_env/
 *.log
 .streamlit/secrets.toml
 data/docs/*.pdf
-.DS_Store
+.DS_Storedata/raw/
+
+data/raw/
+
+.venv-paper/
+
+.venv-paper/

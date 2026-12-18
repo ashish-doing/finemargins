@@ -52,6 +52,8 @@ FineMargins is a **two-lens World Cup pressure intelligence system** built on IB
 
 ---
 
+> **Correction notice (December 2026).** The numbers on this page are as submitted to the June 2026 challenge. A later re-analysis from the raw data found that two of them do not hold up: the shootout gap is **−9.6 points with a 95% CI of −21.7 to +3.5 (not conclusive)**, and the claim that pressure features significantly lower the xG baseline's AUC (0.773 vs 0.807) did **not reproduce**. The current results are in [`research/paper/paper.pdf`](research/paper/paper.pdf). The judged app at `v1.0.0` is left unchanged.
+
 ## What It Does
 
 **Lens 1 — Pressure Intelligence**
@@ -301,7 +303,9 @@ finemargins/
 │   ├── law_chunks.json            Parsed IFAB Laws 2025/26
 │   └── officiating_scenarios.json 6 VAR incidents with Law citations + overturn rates
 ├── data/processed/                Parquet files committed to git (no pipeline run needed)
-├── research/                      Post-judging academic paper analysis — NOT part of the hackathon submission
+├── research/
+│   ├── paper/                     Revised paper, poster and reproducible analysis
+│   └── archive_v1/                Scripts from the reviewed version (superseded)
 ├── tests/                         18 tests — pipeline + contracts
 ├── docs/index.html                GitHub Pages landing
 ├── Dockerfile                     Docker SDK for HF Spaces

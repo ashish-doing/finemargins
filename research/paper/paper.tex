@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx,amsmath,amssymb,graphicx,booktabs,xcolor,titlesec,caption,enumitem,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[round,authoryear]{natbib}
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{B3261E}\definecolor{tint}{HTML}{FBEDEC}
+\usepackage[hidelinks]{hyperref}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\newtcolorbox{eqbox}{colback=tint,colframe=accent,boxrule=0.8pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\hypersetup{pdftitle={Pressure Gaps and Individual Predictability},pdfauthor={Ashish Kumar}}
+\title{\vspace{-2.2em}\Large\bfseries Pressure Gaps and Individual Predictability:\\ Evidence from World Cup Penalty and Shot Data}
+\author{\normalsize Ashish Kumar\\ \normalsize Indian Institute of Information Technology Guwahati}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+\noindent Claims that pressure harms performance are usually supported by group-level statistics. It is rarely checked whether the same variables can predict an individual outcome, or whether a group difference reflects how well people perform or which opportunities they take. We study this with public event data from three World Cups. Shootout penalties were converted at a numerically lower rate than in-game penalties, in the same direction in every tournament, but the difference is not statistically conclusive. A model using only pressure-context variables predicted individual penalty outcomes no better than chance, which is what a modest group difference spread over otherwise similar kicks would produce. To probe the mechanism, we compare a pressure-aware model with a shot-quality baseline and compare conversion among shots of similar difficulty. Such a baseline is informative only for open-play shots, so this test uses a different population (late-game non-penalty shots) from the penalties that motivate the paper and cannot establish the mechanism for penalties. In that population, pressure variables added no detectable value beyond shot quality, and we found no evidence of a conversion effect at matched difficulty. Comparing a model against a legitimate baseline is a simple way to separate a group-level association from individual-level predictive value, as is also needed in fairness and risk-scoring audits.
+\end{abstract}
+
+\section{Introduction}
+A missed penalty in a World Cup shootout is often explained by ``pressure''. The support for such explanations is usually a difference between group averages. Two questions are then easy to skip. First, does the variable that separates the groups say anything about which individual attempt will fail? Second, if conversion is lower under pressure, is that because players execute worse on the same chance (a \emph{conversion effect}), or because they attempt different things, such as a different chance or a different target (a \emph{selection effect})?
+
+We examine both questions on 192 matches from the 2018 and 2022 men's World Cups and the 2023 Women's World Cup, using 202 penalty kicks and 1{,}228 late-game non-penalty shots. We state three hypotheses:
+\begin{itemize}
+\item \textbf{H1.} Shootout penalties are converted less often than in-game penalties.
+\item \textbf{H2.} Pressure-context variables do not predict individual penalty outcomes meaningfully above chance.
+\item \textbf{H3.} Given shot quality, late-game pressure context shows no remaining association with conversion.
+\end{itemize}
+H1 and H2 concern penalties. H3 is tested on open-play shots, because every penalty has the same expected-goals (xG) value and so offers no difficulty to condition on. The mechanism test is therefore indirect evidence about penalties. We add two small exploratory checks inside the penalty sample (placement and type of miss). These hypotheses were not pre-registered.
+
+\section{Related work}
+Shootouts have been studied as a distinct high-pressure setting. \citet{jordet2006} examined perceived control and anxiety among shootout takers. \citet{jordet2008} coded 359 shootout kicks and found that kicks where a miss would lose the shootout were scored less often than kicks where a goal would win it; takers in the former also looked away from the goalkeeper and hurried more, although these behaviours were not clearly linked to the outcome. \citet{jordet2009b} related team status and preparation behaviour to performance over 200 shootout kicks, \citet{jordet2009a} studied player status, and \citet{jordet2012} studied a team's shootout history. These works compare situations within shootouts. \citet{wood2010} studied gaze and aiming, linking a goalkeeper-focused strategy to more central, more savable kicks, which gives a concrete selection mechanism for penalties.
+
+Using Bundesliga penalties from 1963 to 2004, \citet{dohmen2008} found that home-team takers more often failed to hit the target, and did not find that higher match stakes increased such failures. \citet{cao2011} reported lower free-throw accuracy in late, close NBA situations. \citet{eppel2023} separated decision quality from outcomes for basketball clutch shots. \citet{arrondel2019} studied how stakes relate to shootout performance in French cup competitions.
+
+Penalties are contests between a taker and a goalkeeper. Paired-comparison models in the Bradley--Terry family \citep{bradley1952} estimate latent strengths for both sides and are a natural way to model that interaction. We do not fit one: with 202 kicks spread over many takers and goalkeepers, most pairs occur once. We are not aware of prior work that tests whether a football pressure gap remains after conditioning on an xG baseline, though our search was not exhaustive.
+
+\section{Data}
+We use StatsBomb Open Data \citep{statsbomb} for the three tournaments (64 matches each, 4{,}878 shots).
+
+\begin{itemize}
+\item \textbf{Penalty sample} ($n=202$): every penalty kick, 79 in-game and 123 in shootouts. Fourteen shootout kicks were in sudden death (the eleventh kick onward).
+\item \textbf{Late-shot sample} ($n=1{,}228$): every non-penalty shot from minute 75 of regulation onward or in extra time. 398 are from knockout matches and 830 from group matches, with 103 goals against a total xG of 110.87.
+\item \textbf{Variables.} Shootout, sudden death, knockout stage, extra time (all 0/1); stage weight (group 0, round of 16 0.4, quarter-final 0.6, third-place match 0.7, semi-final 0.8, final 1); minutes remaining, $\max(0,\,90-\text{minute})$; and StatsBomb's per-shot xG.
+\item \textbf{What xG contains.} StatsBomb's xG is a proprietary model. Its public description names shot location and geometry, body part and play type, and the positions of the goalkeeper and defenders at the moment of the shot. Score and minute are not described as inputs \citep{hudlxg}.
+\item \textbf{xG caveat.} An external analysis reports that this xG is biased by game state, more strongly late in matches \citep{bajons2025}. We read it as a strong difficulty baseline, not a pressure-free truth. In our late-shot sample it is reasonably calibrated (mean absolute gap between predicted and observed rates over ten equal-size bins: 0.015).
+\item \textbf{Penalty xG.} All 202 penalties carry the same value, 0.7835.
+\end{itemize}
+
+\section{Methods}
+\subsection{Two models for two questions}
+\textbf{Model A} asks whether context alone predicts an individual penalty:
+\begin{eqbox}\vspace{-4pt}\begin{equation*}
+\operatorname{logit}P(\text{goal}) = \beta_0+\beta_1\,\text{shootout}+\beta_2\,\text{sudden death}+\beta_3\,\text{knockout}+\beta_4\,\text{stage weight}.
+\end{equation*}\vspace{-6pt}\end{eqbox}
+\textbf{Model B} asks whether context adds anything to shot quality for open-play shots:
+\begin{eqbox}\vspace{-4pt}\begin{equation*}
+\operatorname{logit}P(\text{goal}) = \gamma_0+\gamma_1\,\text{xG}+\gamma_2\,\text{knockout}+\gamma_3\,\text{extra time}+\gamma_4\,\text{stage weight}+\gamma_5\,\text{minutes remaining}.
+\end{equation*}\vspace{-6pt}\end{eqbox}
+A and B are fitted to different populations and are not nested, so we never test one against the other. Model B is compared with the xG-only model, which is nested inside it. A single pooled model over both samples is given in Appendix~\ref{app:pooled} as a check.
+
+We use logistic regression because the samples are small and the number of goals in the late-shot sample (103) is low. AUC is computed from stratified 5-fold out-of-fold predictions (seed 42, scikit-learn defaults). Because a single split can mislead, we repeat the comparison over 200 splits, and we test Model B against the xG-only model with a likelihood-ratio test that needs no split. We also report the \citet{delong1988} test on the seed-42 predictions, computed with the structure of \citet{sun2014}; applying it to pooled cross-validation predictions is an approximation. For Model A, the standard error of the AUC and the smallest AUC detectable with 80\% power (two-sided 5\%) follow \citet{hanley1982}.
+
+\subsection{Why the mechanism is not tested inside penalties}
+Separating conversion from selection requires a measure of how hard the attempt was, independent of its outcome. For penalties, xG is a constant. We therefore test the mechanism on late-game open-play shots, where difficulty varies, and treat any extension to penalties as an analogy. Inside penalties we can only look at what takers did: the share of kicks ending in the middle third of the goal ($|y-40|\le 1.33$ yards), and the share of misses that were off target or hit the post rather than saved. Both definitions were fixed before the results were computed, and both analyses are exploratory.
+
+\subsection{Tests}
+\begin{itemize}
+\item \textbf{Proportions:} 95\% Wilson intervals. Differences between proportions: Newcombe intervals and Fisher exact tests.
+\item \textbf{Gap by tournament:} likelihood-ratio test of the shootout $\times$ tournament interaction.
+\item \textbf{Matched shot quality:} late shots split into xG quartiles; knockout-versus-group association within quartiles tested with the Cochran--Mantel--Haenszel statistic and summarised by the Mantel--Haenszel common odds ratio with a Robins--Breslow--Greenland interval.
+\item \textbf{Selection:} xG, shot distance and shot angle compared between knockout and group shots (Mann--Whitney; also Kolmogorov--Smirnov for xG).
+\end{itemize}
+
+\section{Results}
+\subsection{Penalties: a modest gap that is not conclusive}
+Shootout kicks were converted 80 of 123 times (65.0\%, 95\% CI 56.3 to 72.9) and in-game kicks 59 of 79 times (74.7\%, CI 64.1 to 83.0). The difference is $-9.6$ percentage points, with a 95\% interval from $-21.7$ to $+3.5$ (Fisher $p=.16$). Cohen's $h$ is 0.21, a small effect \citep{cohen1988}. The direction was the same in all three tournaments (Figure~\ref{fig:conv}), and there is no sign that the gap differs between them (interaction $\chi^2=0.01$, 2 df, $p=.997$). Using only the two men's tournaments gives $-10.0$ points. H1 therefore has the predicted direction but is not established. Detecting a true difference of this size with 80\% power would need roughly 355 kicks in each group.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig_conversion.pdf}
+\caption{Penalty conversion by tournament and context, with 95\% Wilson intervals.}\label{fig:conv}\end{figure}
+
+Sudden-death kicks were scored 10 of 14 times, too few to interpret.
+
+\subsection{Model A: no useful individual prediction}
+Model A reached an AUC of 0.517 ($z=0.40$, $p=.69$ against 0.5). Across 200 splits the median was 0.509 (95\% of splits between 0.465 and 0.546). This null is less surprising than it looks. A single yes/no shootout flag, given the observed rates, has an AUC of only 0.554 even when evaluated in-sample. At this sample size the smallest AUC detectable with 80\% power is about 0.62. The study could therefore have detected a strong individual-level signal, but not one of the size the group gap implies. A modest difference in group rates and near-chance individual prediction are compatible; no paradox needs a psychological explanation.
+
+The largest coefficient was on shootout status ($\beta=-0.52$), which is in the direction of the gap. Shootout and knockout are nested (every shootout is in a knockout match), so their coefficients should not be read as separate causal effects. Appendix~\ref{app:shap} gives feature attributions.
+
+\subsection{Model B: context adds nothing detectable to shot quality}
+With seed 42 the xG-only model reached an AUC of 0.803 and Model B 0.790 (difference $-0.013$, DeLong $p=.41$). Over 200 splits the median difference was $-0.013$, and only 4\% of splits gave $p<.05$. The likelihood-ratio test for the four added variables gave $\chi^2=4.72$ on 4 df, $p=.32$. We conclude that these context variables show no detectable incremental value; we do not conclude that they make prediction significantly worse (Figure~\ref{fig:auc}). The mean residual, goal minus xG, was also almost identical in knockout ($-0.0071$) and group ($-0.0061$) shots.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig_auc.pdf}
+\caption{Cross-validated AUC. Model A and Model B use different samples and should not be compared with each other. The dotted line (best possible AUC for a shootout flag) applies to Model A's penalty sample only.}\label{fig:auc}\end{figure}
+
+\subsection{Matched shot quality: no evidence of a conversion effect}
+Within xG quartiles (Figure~\ref{fig:bins}), knockout and group conversion did not differ detectably (CMH $\chi^2=0.44$, $p=.51$). The common odds ratio for knockout versus group was 0.85 (95\% CI 0.53 to 1.36). This interval is wide: odds up to about 47\% lower or 36\% higher in knockout matches remain compatible with the data. In the top quartile the rates were 23.5\% and 23.4\%. Moving the late-game cut-off to minute 70 or 80 did not change the conclusion (Appendix~\ref{app:cut}).
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig_xg_bins.pdf}
+\caption{Late-shot conversion by xG quartile and stage, with 95\% Wilson intervals; labels are goals/shots.}\label{fig:bins}\end{figure}
+
+\subsection{Selection: no detectable difference either}
+Knockout shots had lower mean xG than group shots (0.082 against 0.094), the direction a selection account predicts, but the distributions did not differ significantly (Kolmogorov--Smirnov $D=0.047$, $p=.56$; Mann--Whitney $p=.30$; $n=398$ and 830). Distance and angle computed from raw coordinates did not differ either ($p=.79$ and $p=.62$). Distance and angle together gave an AUC of 0.747. These are not independent of xG, which also uses geometry. The data therefore do not confirm selection, and failing to find a conversion effect is not evidence for it.
+
+\subsection{Inside penalties: exploratory placement and miss type}
+Central kicks made up 16.3\% of shootout penalties (20 of 123) and 11.4\% of in-game penalties (9 of 79): a difference of $+4.9$ points, CI $-5.6$ to $+14.1$, $p=.41$ (Figure~\ref{fig:goal}). Among misses, the off-target or post share was 37.2\% in shootouts (16 of 43) and 30.0\% in-game (6 of 20): $+7.2$ points, CI $-18.2$ to $+28.7$, $p=.78$. The first is in the direction of the aiming mechanism of \citet{wood2010}, the second in the direction of poorer execution, and neither is distinguishable from zero. For saved kicks the recorded end point is where the ball was stopped, which is an imperfect measure of the intended target.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{fig_goalmouth.pdf}
+\caption{End location of all 202 penalties, seen from the taker. Shaded: middle third of the goal.}\label{fig:goal}\end{figure}
+
+\section{Discussion}
+The evidence supports a narrower statement than ``pressure makes players miss'', and also a narrower one than ``pressure only changes shot selection''. Shootout penalties in these tournaments went in less often, by an amount too uncertain to separate from zero. Context variables do not usefully predict who will miss. On late open-play shots we found no remaining effect of knockout context once shot quality was accounted for, with an interval that still allows effects of practical size.
+
+Three readings remain open for penalties: a small execution effect, a change in what takers attempt, or chance. Our data cannot choose between them. For commentary and coaching, the useful point is a caution: a gap between group rates is not a reason to attribute a particular miss to choking. For xG modelling, we found no benefit from adding these coarse context variables; richer measures of game state may behave differently, as the bias reported by \citet{bajons2025} suggests.
+
+The design transfers to other settings. To ask whether a variable matters beyond legitimate difficulty, compare a model with and without it against a strong baseline, then report the interval on what remains. In a fairness or risk-scoring audit the variable might be a protected attribute. This is an analogy we have not tested.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item The mechanism test uses open-play shots, not penalties.
+\item Samples are small: 202 penalties, 103 late-game goals, and single digits in several quartile cells.
+\item Knockout stage is a coarse proxy for pressure and differs from a shootout; opponent quality and tactics also change with stage.
+\item Shots are treated as independent although players, matches and teams repeat.
+\item Taker and goalkeeper identities are not modelled.
+\item Men's and women's tournaments are pooled; other competitions and club football are untested.
+\item xG is an external model with the biases noted above.
+\end{itemize}
+
+\section{Conclusion}
+In three World Cups, shootout penalties were converted 9.6 points less often than in-game penalties, a difference that is consistent in direction but not statistically conclusive. Pressure-context variables did not predict individual penalty outcomes, as expected for a gap of this size. On late open-play shots they added no detectable value to xG. Neither a conversion nor a selection mechanism is established. Larger samples with taker, goalkeeper and target information are needed to decide.
+
+\section*{Data, code and disclosure}
+Data: StatsBomb Open Data, \url{https://github.com/statsbomb/open-data} (commit \texttt{4b73468}), competition/season IDs 43/3, 43/106 and 72/107. The scripts that rebuild both samples and every number and figure are in \texttt{research/paper/} of \url{https://github.com/ashish-doing/finemargins}. Seed 42; NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1, scikit-learn 1.9.1. An earlier version was reviewed in the Europe AI Summer Research 2026 programme; this revision corrects several claims in it (Appendix~\ref{app:changes}). A generative AI assistant (Claude, Anthropic) was used for code, analysis checks and drafting. The author is responsible for the content.
+
+\IfFileExists{statsbomb_logo.png}{\begin{center}\includegraphics[width=3.2cm]{statsbomb_logo.png}\end{center}}{}
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\bibitem[Arrondel et~al.(2019)]{arrondel2019} Arrondel, L., Duhautois, R., \& Laslier, J.-F. (2019). Decision under psychological pressure: The shooter's anxiety at the penalty kick. \emph{Journal of Economic Psychology}, 70, 22--35.
+\bibitem[Bajons and Harringer(2025)]{bajons2025} Bajons, R., \& Harringer, T. (2025). One xG model to rule them all? Challenging the most accurate xG model. Hudl Performance Insights, research stage. \url{https://static.hudl.com/craft/performance-insights-research-stage/2025/One-xG-model-to-rule-them-all_-Robert-Bajons-Tobias-Harringer.pdf}
+\bibitem[Bradley and Terry(1952)]{bradley1952} Bradley, R. A., \& Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. \emph{Biometrika}, 39(3/4), 324--345.
+\bibitem[Cao et~al.(2011)]{cao2011} Cao, Z., Price, J., \& Stone, D. F. (2011). Performance under pressure in the NBA. \emph{Journal of Sports Economics}, 12(3), 231--252.
+\bibitem[Cohen(1988)]{cohen1988} Cohen, J. (1988). \emph{Statistical Power Analysis for the Behavioral Sciences} (2nd ed.). Lawrence Erlbaum.
+\bibitem[DeLong et~al.(1988)]{delong1988} DeLong, E. R., DeLong, D. M., \& Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. \emph{Biometrics}, 44(3), 837--845.
+\bibitem[Dohmen(2008)]{dohmen2008} Dohmen, T. J. (2008). Do professionals choke under pressure? \emph{Journal of Economic Behavior \& Organization}, 65(3--4), 636--653.
+\bibitem[Eppel et~al.(2023)]{eppel2023} Eppel, Y., Kaspi, M., \& Painsky, A. (2023). Decision making for basketball clutch shots: A data-driven approach. \emph{Journal of Sports Analytics}, 9(3), 245--259.
+\bibitem[Hanley and McNeil(1982)]{hanley1982} Hanley, J. A., \& McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic (ROC) curve. \emph{Radiology}, 143, 29--36.
+\bibitem[Hudl Statsbomb(n.d.)]{hudlxg} Hudl Statsbomb. Upgrading expected goals. \url{https://www.hudl.com/blog/upgrading-expected-goals} (accessed December 2026).
+\bibitem[Jordet(2009a)]{jordet2009a} Jordet, G. (2009a). When superstars flop: Public status and choking under pressure in international soccer penalty shootouts. \emph{Journal of Applied Sport Psychology}, 21, 125--130.
+\bibitem[Jordet(2009b)]{jordet2009b} Jordet, G. (2009b). Why do English players fail in soccer penalty shootouts? A study of team status, self-regulation, and choking under pressure. \emph{Journal of Sports Sciences}, 27(2), 97--106.
+\bibitem[Jordet and Hartman(2008)]{jordet2008} Jordet, G., \& Hartman, E. (2008). Avoidance motivation and choking under pressure in soccer penalty shootouts. \emph{Journal of Sport \& Exercise Psychology}, 30(4), 450--457.
+\bibitem[Jordet et~al.(2006)]{jordet2006} Jordet, G., Elferink-Gemser, M. T., Lemmink, K. A. P. M., \& Visscher, C. (2006). The ``Russian roulette'' of soccer? Perceived control and anxiety in a major tournament penalty shootout. \emph{International Journal of Sport Psychology}, 37, 281--298.
+\bibitem[Jordet et~al.(2012)]{jordet2012} Jordet, G., Hartman, E., \& Vuijk, P. J. (2012). Team history and choking under pressure in major soccer penalty shootouts. \emph{British Journal of Psychology}, 103, 268--283.
+\bibitem[StatsBomb(2026)]{statsbomb} StatsBomb. Open Data. \url{https://github.com/statsbomb/open-data} (accessed December 2026).
+\bibitem[Sun and Xu(2014)]{sun2014} Sun, X., \& Xu, W. (2014). Fast implementation of DeLong's algorithm for comparing the areas under correlated receiver operating characteristic curves. \emph{IEEE Signal Processing Letters}, 21(11), 1389--1393.
+\bibitem[Wood and Wilson(2010)]{wood2010} Wood, G., \& Wilson, M. R. (2010). Gaze behaviour and shooting strategies in football penalty kicks: Implications of a ``keeper-dependent'' approach. \emph{International Journal of Sport Psychology}, 41, 293--312.
+\end{thebibliography}
+
+\clearpage\appendix
+\section*{Appendix: supplementary analyses}
+These sections sit after the references because they are not needed to follow the argument. Each backs up a statement in the main text: a check that the conclusions do not depend on one modelling choice (A, B), a technical note on feature attributions (C), and a list of what was corrected since the version reviewed in the programme (D).
+\section{Pooled model: a check on the two-model design}\label{app:pooled}
+\emph{Why it is here:} the main text fits two separate models on two samples. This appendix fits one model on both, to show the conclusions do not depend on that split.\\[2pt]
+One logistic regression on all 1{,}430 shots (202 penalties and 1{,}228 late shots), without cross-validation:
+\begin{center}\small\begin{tabular}{lrr}\toprule Term & Coefficient & 95\% Wald CI\\\midrule
+Intercept & $-3.46$ & $-3.83$ to $-3.10$\\ xG & $7.88$ & $6.41$ to $9.35$\\ Penalty & $-1.65$ & $-2.72$ to $-0.58$\\
+Shootout & $-0.51$ & $-1.23$ to $0.21$\\ Knockout & $0.07$ & $-0.38$ to $0.52$\\\bottomrule\end{tabular}\end{center}
+The penalty term offsets the high constant xG of penalties under a logit link. The shootout and knockout intervals include zero, in line with the separate analyses.
+
+\section{Sensitivity to the late-game cut-off}\label{app:cut}
+\emph{Why it is here:} ``minute 75 onward'' is a judgement call. This shows the result when it is moved to 70 or 80.\\[2pt]
+\begin{center}\small\begin{tabular}{lrrr}\toprule From minute & Shots & Knockout/group odds ratio (95\% CI) & CMH $p$\\\midrule
+70 & 1{,}468 & 0.75 (0.49 to 1.16) & .20\\ 75 (main) & 1{,}228 & 0.85 (0.53 to 1.36) & .51\\ 80 & 1{,}009 & 0.72 (0.43 to 1.21) & .22\\\bottomrule\end{tabular}\end{center}
+All three point estimates are below 1 and all intervals include 1. A moderate negative effect of knockout context cannot be excluded.
+
+\section{Feature attributions for Model A}\label{app:shap}
+\emph{Why it is here:} one reviewer asked why attributions are used with a linear model. They are a readable summary, not a causal claim.\\[2pt]
+For a linear model with independent-feature SHAP values, the mean absolute attribution of feature $k$ is $|\beta_k|$ times the mean absolute deviation of that feature. It adds information about how common a feature is, which a coefficient alone does not. It adds nothing about causation.
+\begin{center}\includegraphics[width=.72\linewidth]{fig_shap.pdf}\end{center}
+The model is fitted on all 202 kicks with the scikit-learn default L2 penalty.
+
+\section{Corrections relative to the earlier version}\label{app:changes}
+\emph{Why it is here:} readers of the earlier version should be able to see exactly what changed.
+\begin{itemize}
+\item The shootout gap is now tested; it is no longer described as established. The value is $-9.6$ points, not $-9.7$.
+\item The earlier statement that context variables significantly worsen the xG baseline (0.773 against 0.807, $p=.02$) did not reproduce with the released code and does not hold across splits. It is withdrawn.
+\item ``Rules out a conversion effect'' is replaced by an odds ratio with its interval.
+\item The earlier homogeneity test compared shootout conversion across tournaments, not the gap; an interaction test replaces it.
+\item The power statement is restated: the sample could detect only large individual-level effects.
+\item The descriptions of \citet{dohmen2008} and \citet{jordet2008} are corrected, and two shootout-only studies are no longer cited for a shootout-versus-in-game comparison.
+\end{itemize}
+\end{document}

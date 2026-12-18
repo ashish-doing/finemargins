@@ -1,24 +1,39 @@
-# Research — EPFL Paper Materials
+# Research: pressure gaps and individual predictability
 
-Everything in this folder was added AFTER the IBM SkillsBuild AI Builders
-Challenge judging concluded (June 2026). None of it is part of the judged
-hackathon submission — see the root [`README.md`](../README.md) scope note
-and the [`v1.0.0`](../../releases/tag/v1.0.0) release tag for what was judged.
+Paper, poster and code for **"Pressure Gaps and Individual Predictability: Evidence from World Cup Penalty and Shot Data"** (revised preprint, December 2026).
 
-This folder supports a first-author academic paper submitted to the EPFL
-European AI Summer Research Program (student society round), based on the
-findings from the FineMargins project.
+An earlier version was submitted to Europe AI Summer Research 2026 and reviewed by three reviewers. This revision corrects several claims in it; the list is in Appendix D of the paper.
 
-## Contents
+## Start here
+| File | What it is |
+|---|---|
+| [`paper/paper.pdf`](paper/paper.pdf) | The paper |
+| [`paper/poster.pdf`](paper/poster.pdf) | One-page A0 poster |
+| [`paper/`](paper) | Code that rebuilds every number and figure |
+| [`archive_v1/`](archive_v1) | Scripts from the version submitted for review. **Superseded**: some of their numbers were withdrawn. Kept for transparency |
 
-- `citations.md` — literature review sources for the paper's Related Work section
-- `stats_tests.py` — DeLong test (Model B vs xG baseline) + power/MDE analysis (Model A)
-- `tournament_breakdown.py` — per-tournament conversion breakdown + homogeneity check
-- `xg_matched_analysis.py` — xG-matched shot-quality-bin comparison (in progress)
+## Headline results (all with 95% intervals in the paper)
+- Shootout penalties converted 9.6 points less often than in-game ones (80/123 vs 59/79; CI −21.7 to +3.5). Not statistically conclusive.
+- A pressure-only model reached AUC 0.517 (chance). A shootout yes/no flag can reach 0.554 at most, so this null was expected.
+- On late open-play shots, pressure context added no detectable value to xG, and no conversion effect was found at matched shot quality (odds ratio 0.85, CI 0.53 to 1.36).
+- Neither a conversion nor a selection mechanism is established.
 
-## Status
+## Reproduce
+```
+git clone --depth 1 https://github.com/statsbomb/open-data.git
+cd paper
+pip install -r requirements.txt
+python build.py ../../open-data/data
+python analysis.py ../../open-data/data
+python figures.py
+```
+Data: StatsBomb Open Data (commit 4b73468), not redistributed here. Seed 42.
 
-Working through the paper in stages; each script's output feeds directly into
-the paper's Results section. Numbers here should always match what's actually
-reported in the submitted PDF — if you're reading this after submission and
-something looks inconsistent, the PDF is authoritative.
+## Data credit
+Data: StatsBomb Open Data, used under the StatsBomb Public Data User Agreement.
+
+
+## Notes for reproducing
+
+- On Windows, run `$env:PYTHONUTF8="1"` (PowerShell) before the scripts, or reading the JSON fails.
+- Paper figures used the exact versions in `requirements-paper-run.txt` (Python 3.12). `requirements.txt` works on Python 3.11 and gives the same results.

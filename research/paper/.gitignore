@@ -1,0 +1,11 @@
+*.csv
+*.aux
+*.log
+*.out
+poster.html
+posterprev.png
+
+penalties.csv
+late_shots.csv
+log.txt
+__pycache__/

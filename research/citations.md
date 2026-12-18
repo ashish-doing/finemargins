@@ -1,3 +1,5 @@
+> **Correction notice (December 2026).** The AUC figures below (Model A 0.518, Model B 0.773 vs xG baseline 0.807) are as submitted in June 2026. A re-analysis from the raw data gave Model A 0.517, and the claim that pressure features lower the xG baseline's AUC did **not reproduce** (0.790 vs 0.803, DeLong p = .41). Current results: [research/paper/paper.pdf](https://github.com/ashish-doing/finemargins/blob/main/research/paper/paper.pdf).
+
 # Literature Review — Sources
 
 Confirmed real, checked against search results. Two entries flagged below
